@@ -68,6 +68,10 @@ Run the checker without the `-f` option: it scans your `Downloads` folder, lists
 - `--show-taken / --show-banned / --show-invalid / --show-errors` : show detailed categories
 - `--limit N` : only check the first N usernames
 
+
+## Proxy sources
+Proxies are downloaded automatically when you pass `--download-proxies` (merged from public lists by: proxifly, FusionProxies, proxy-free, jetkai, proxmint, hookzof, clarketm, proxyscrape, monosans, TheSpeedX, mmpx12, roosterkid, vakhov, sunny9577, zloi-user). You get working proxies out of the box — no manual setup needed.
+
 ## Result
 Usernames with no public profile are written to `available.txt`.
 
