@@ -11,7 +11,9 @@ Vérifie si un pseudonyme TikTok est déjà pris ou s'il n'a aucun profil public
 ## Utilisation — Linux / macOS
 
 ```bash
+mkdir tiktok-checker
 cd tiktok-checker
+git clone https://github.com/mundane-0/tiktok-checker.git
 
 # Créer l'environnement virtuel et installer les dépendances
 python3 -m venv .venv
@@ -31,7 +33,9 @@ nano downloads/usernames.txt
 ## Utilisation — Windows
 
 ```cmd
+mkdir tiktok-checker
 cd tiktok-checker
+git clone https://github.com/mundane-0/tiktok-checker.git
 
 # Créer l'environnement virtuel et installer les dépendances
 python -m venv .venv
