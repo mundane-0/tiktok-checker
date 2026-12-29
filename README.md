@@ -1,64 +1,70 @@
-# TikTok Username Checker (improved)
+# TikTok Username Checker
 
-Fork/adaptation of [useragents/Proxyless-TikTok-Username-Checker](https://github.com/useragents/Proxyless-TikTok-Username-Checker), upgraded for speed and reliability.
+Fork/amélioration de [useragents/Proxyless-TikTok-Username-Checker](https://github.com/useragents/Proxyless-TikTok-Username-Checker).
 
-## What changed vs original
-- **Correct availability detection**: parses TikTok's embedded page data (`webapp.user-detail` / `statusCode`) instead of relying on HTTP `HEAD` status (TikTok often returns 200 for missing users now).
-- **Proxy support**: loads proxies from `proxy.txt` or downloads/merges fresh public proxy lists (`--download-proxies`) like the Discord checker project.
-- **Concurrency**: configurable worker threads (`-t`).
-- **Safer output**: writes available names to `available.txt` immediately; prints summary stats.
-- **Better classification**: `available`, `taken`, `banned`, `invalid`, `error` (with retries + direct fallback).
-- **No Windows-only dependency**: removed `ctypes` title updates / `colorama` requirement for core run.
+Vérifie si un pseudonyme TikTok est déjà pris ou s'il n'a aucun profil public.
 
-## Setup
+## Prérequis
+- Python 3
+- `pip`
+
+## Utilisation — Linux / macOS
+
 ```bash
+cd tiktok-checker
+
+# Créer l'environnement virtuel et installer les dépendances
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+
+# Créer ou éditer le fichier de listes (1 pseudonyme par ligne)
+nano downloads/usernames.txt
+
+# Lancer (télécharge des proxies publics, 50 threads) :
+./run.sh
+
+# Ou manuellement :
+.venv/bin/python main.py --download-proxies -t 50 --show-banned
 ```
 
-## Usage
-By default the checker scans the `downloads/` folder, lists the `.txt` files found there (the proxy file is skipped), and asks which ones to load:
+## Utilisation — Windows
 
-```
-[i] Found 2 list file(s):
-  0) downloads/list1.txt
-  1) downloads/list2.txt
-Enter indices (comma-separated, e.g. 0,2), 'all', or 'q' to quit:
-```
+```cmd
+cd tiktok-checker
 
-Type the indices to load (e.g. `0,1`, or `all`), or `q` to quit.
+# Créer l'environnement virtuel et installer les dépendances
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
 
-Examples:
-```bash
-# basic: scan downloads/, prompt for the list files to load
-python3 main.py
+REM Créer ou éditer le fichier de listes (1 pseudonyme par ligne)
+notepad downloads\usernames.txt
 
-# faster with proxies (downloads + merges public lists into proxy.txt)
-python3 main.py --download-proxies -t 50 --show-banned
+# Lancer :
+run.bat
 
-# use an existing proxy list
-python3 main.py --proxy-file downloads/proxy.txt -t 30
-
-# direct only (no proxies)
-python3 main.py --no-proxies -t 5
-
-# load a specific file directly (no prompt)
-python3 main.py -f downloads/usernames.txt
-
-# load every .txt in a folder (prompt with the indices)
-python3 main.py -f downloads
+# Ou manuellement :
+.venv\Scripts\python main.py --download-proxies -t 50 --show-banned
 ```
 
-Options:
-- `-f/--file` input file, or a folder to load (default: scans `downloads/`)
-- `-o/--output` available output (default `available.txt`)
-- `-t/--threads` workers (default 20)
-- `--timeout` request timeout seconds
-- `--download-proxies` refresh `downloads/proxy.txt` from public sources
-- `--no-proxies` disable proxies
-- `--show-taken/--show-banned/--show-invalid/--show-errors` verbose logging
-- `--limit N` only check first N names
+Les fichiers `.bat` sont réservés à Windows. Sur Linux/macOS, utilisez `run.sh` ou lancez `main.py` directement.
 
-## Notes
-- Put one username per line in the `.txt` files inside `downloads/`.
-- TikTok has anti-bot/rate-limiting. Public free proxies are noisy; the checker retries, rotates bad proxies, and falls back to a direct attempt.
-- "Available" means no profile was found in the page payload (`statusCode 10221` / not-found signal). Always verify important names in the app before assuming they are claimable.
+## Choisir les listes à vérifier
+Lancez le checker sans l'option `-f` : il scanne votre dossier `Downloads` (ou `Téléchargements`), liste tous les fichiers `.txt` trouvés et vous demande d'en choisir un par son indice (ex. `0`, `1`, ou `all`).
+
+## Options principales
+- `-f/--file` : fichier ou dossier de listes (par défaut : scanne `~/Downloads`)
+- `-o/--output` : fichier de sortie (par défaut `available.txt`)
+- `-t/--threads` : nombre de threads (par défaut 20)
+- `--timeout` : timeout en secondes (par défaut 12)
+- `--download-proxies` : télécharge/rafraîchit `downloads/proxy.txt`
+- `--proxy-file` : fichier de proxies (par défaut `downloads/proxy.txt`)
+- `--no-proxies` : désactive les proxies
+- `--show-taken / --show-banned / --show-invalid / --show-errors` : affiche les catégories détaillées
+- `--limit N` : ne vérifie que les N premiers pseudonymes
+
+## Résultat
+Les pseudonymes sans profil public sont écrits dans `available.txt`.
+
+> Note : TikTok ne fournit pas d'endpoint public fiable pour confirmer qu'un pseudonyme est "disponible à l'enregistrement". `NO PROFILE` signifie simplement qu'aucun profil public n'a été trouvé. Vérifiez toujours dans l'application avant de conclure.
